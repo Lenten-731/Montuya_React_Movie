@@ -1,19 +1,48 @@
 import MovieCard from "../components/MovieCard";
 import "../css/Home.css"
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
+import { searchMovies, getPopularMovies } from "../services/api.js";
 
 function Home (){
-    const[searchQuery, setSearchQuery] = useState("");
-    const movies = [
-        {id: 1, title: "John Wick world Of Balerina", relase_date: "2026"},
-        {id: 2, title: "Teletubies", relase_date: "2006"},
-        {id: 3, title: "Onanay", relase_date: "2016"},
-    ];
+    const [searchQuery, setSearchQuery] = useState("");
+    const [movies, setMovies] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
-    const handleSearch = (e) => {
+    useEffect(() => {
+        const loadPopularMovies = async () => {
+            try{
+                const popularMovies = await getPopularMovies()
+                setMovies(popularMovies)
+
+            }catch (err){
+                console.log(err)
+                setError("Failed to load movies......")
+            }
+            finally{
+                setLoading(false)
+            }
+        }
+
+        loadPopularMovies()
+    }, [])
+
+    const handleSearch =  async     (e)  => {
         e.preventDefault()
-        alert(searchQuery)
+        if(!searchQuery.trim()) return
+        if (loading) return
+
+        setLoading(true)
+        try {
+            const searchResults = await searchMovies(searchQuery)
+            searchMovies(searchResults)
+            setError(null)
+        }catch(err) {
+            console.log(err)
+            setError("Failed to search Movies.....")
+        }finally{
+            setLoading(false)
+        }
     };
 
     return (
@@ -28,18 +57,21 @@ function Home (){
                     />
             </form>
 
-            <div className="movie-gird">
-                {movies.map(
-                    (movie) => 
-                        movie.title.toLowerCase().startsWith(searchQuery) && (
-                        <MovieCard movie={movie} key={movie.id} />
+            {error && <div className="error-message">{error}</div>}
 
-                    )
-                )}
-            </div>
+            {loading ? (
+                <div className="loading">Loadingggg......</div>
+             ) : (
+                <div className="movies-grid">
+                {movies.map((movie) => 
+                    movie.title.toLowerCase().startsWith(searchQuery) && (
+                    <MovieCard movie={movie} key={movie.id} />
+                ))}
+                </div>
+            )}
         </div>
-    )
+    );
 }
 
 
-export default Home;
+export default Home;    

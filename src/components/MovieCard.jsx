@@ -12,7 +12,7 @@ function MovieCard({movie}){
         <>
         <div className="movie-card">
             <div className="movie-poster">
-                <img src={movie.url} alt="movie.title" />
+                <img src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`} alt="movie.title" />
                 <div className="movie-overlay"></div>
                     <button className="favorite-btn" onClick={onFavoriteClick}>
                     ♡
@@ -27,4 +27,4 @@ function MovieCard({movie}){
     )
 }
 
-export default MovieCard;
+export default MovieCard
